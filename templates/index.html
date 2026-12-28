@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <small>01 &nbsp; / &nbsp; NOVO ORÇAMENTO</small>
+    <h1>Lista de materiais</h1>
+    <p>Cole a lista da escola e confira os produtos encontrados no catálogo.</p>
+    <div class="grid">
+        <form method="post" action="/analyze" class="card">
+            {{protection()}}
+
+            <div class="bar">
+                <label for="list">
+                    Itens da lista
+                </label>
+                <a href="/?example">Carregar exemplo</a>
+            </div>
+
+            <textarea
+                id="list"
+                name="school_list"
+                maxlength="12000"
+                required
+                placeholder="2 cadernos capa dura 96 folhas&#10;3 lápis HB&#10;1 borracha branca"
+            >{{source}}</textarea>
+
+            <div class="bar">
+                <a href="/">Limpar</a>
+                <button>Analisar lista &nbsp; →</button>
+            </div>
+        </form>
+
+        <aside class="card">
+            <svg viewBox="0 0 280 138" aria-hidden="true">
+                <g transform="rotate(-10 125 65)">
+                    <rect x="64" y="11" width="122" height="119" rx="9" fill="#196052"/>
+                    <rect
+                        x="75"
+                        y="8"
+                        width="117"
+                        height="116"
+                        rx="8"
+                        fill="#fffdf4"
+                        stroke="#164637"
+                        stroke-width="2"
+                    />
+                    <path
+                        stroke="#164637"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        d="M68 29h14M68 50h14M68 71h14M68 92h14M68 110h14"
+                    />
+                    <path
+                        d="M102 34h62M102 54h62M102 74h62M102 94h42"
+                        stroke="#83b2a4"
+                        stroke-width="3"
+                    />
+                </g>
+                <g transform="rotate(29 194 70)">
+                    <rect
+                        x="184"
+                        y="5"
+                        width="20"
+                        height="97"
+                        rx="4"
+                        fill="#fab246"
+                        stroke="#164637"
+                        stroke-width="2"
+                    />
+                    <path
+                        d="M184 101l10 22 10-22Z"
+                        fill="#fff7de"
+                        stroke="#164637"
+                        stroke-width="2"
+                    />
+                    <path d="M184 22h20M194 22v79" stroke="#164637" stroke-width="2"/>
+                </g>
+            </svg>
+
+            <h2>Como preencher</h2>
+            <p>Escreva um item por linha. Comece pela quantidade e inclua detalhes como tamanho, cor e número de folhas.</p>
+            <p>Na primeira vez, use o exemplo. O catálogo inicial tem 13 produtos fictícios.</p>
+            <a href="/products">Consultar catálogo →</a>
+        </aside>
+    </div>
+{% endblock %}

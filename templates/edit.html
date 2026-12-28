@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <small>CATÁLOGO</small>
+    <h1>{{'Editar produto' if item else 'Novo produto'}}</h1>
+
+    <form method="post" class="card narrow">
+        {{protection()}}
+
+        <label>
+            Nome e características
+            <input
+                name="name"
+                required
+                maxlength="120"
+                value="{{values.name}}"
+                placeholder="Ex. Pasta azul A4"
+            >
+        </label>
+
+        <label>
+            Preço unitário (R$)
+            <input
+                name="price"
+                required
+                inputmode="decimal"
+                value="{{values.price}}"
+                placeholder="12,90"
+            >
+        </label>
+
+        <label>
+            Estoque (unidades)
+            <input
+                name="stock"
+                required
+                type="number"
+                min="0"
+                max="999999"
+                value="{{values.stock}}"
+            >
+        </label>
+
+        {% if item and item.demo %}
+            <p>Ao salvar, você confirma os dados e remove a marca de exemplo.</p>
+        {% endif %}
+
+        <div class="bar">
+            <a href="/products">Cancelar</a>
+            <button>Salvar produto</button>
+        </div>
+
+        {% if item %}
+            <details>
+                <summary>Excluir produto</summary>
+
+                <label>
+                    <input type="checkbox" name="confirm">
+                    Confirmo a exclusão permanente deste produto.
+                </label>
+                <button class="secondary" formnovalidate name="action" value="delete">Excluir do catálogo</button>
+            </details>
+        {% endif %}
+    </form>
+{% endblock %}

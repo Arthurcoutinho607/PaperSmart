@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>PaperSmart · {% block title %}Orçamento escolar{% endblock %}</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+
+    <body>
+        {% macro protection() %}
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        {% endmacro %}
+
+        <header>
+            <nav>
+                <a class="brand" href="/"><i>✎</i> PaperSmart</a>
+                <div>
+                    {% for link,label in [('/','Nova lista'),('/products','Catálogo'),('/history','Histórico')] %}
+                        <a href="{{link}}" class="{{'active' if request.path==link}}">{{label}}</a>
+                    {% endfor %}
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            {% for message in get_flashed_messages() %}
+                <p class="alert" role="alert">{{message}}</p>
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>PaperSmart · Uso local &nbsp; / &nbsp; Orçamentos não reservam estoque.</footer>
+    </body>
+</html>

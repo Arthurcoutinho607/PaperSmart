@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Histórico{% endblock %}
+
+{% block content %}
+    <small>ARQUIVO LOCAL</small>
+    <h1>Orçamentos salvos</h1>
+    <div class="card">
+        {% for q in quotes %}
+            <div class="row">
+                <div><b>Nº {{q.id}}</b> · {{q.created}}</div>
+                <div>
+                    {{q.total|money}}
+                    {{'· Parcial' if q.partial}}
+                </div>
+                <a href="/quote/{{q.id}}">Abrir →</a>
+            </div>
+        {% else %}
+            <p>Seu primeiro orçamento aparecerá aqui.</p>
+            <a href="/">Criar orçamento →</a>
+        {% endfor %}
+    </div>
+{% endblock %}
