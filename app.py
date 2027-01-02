@@ -20,6 +20,7 @@ from flask import (
 )
 import database
 from services.budget_service import money, review
+from services.pricing_service import calculate_sale_price
 from services.product_matcher import tokens
 
 EXAMPLE = """2 cadernos capa dura 96 folhas
@@ -28,6 +29,35 @@ EXAMPLE = """2 cadernos capa dura 96 folhas
 2 colas brancas 40 g
 1 tesoura sem ponta
 1 pasta azul"""
+
+
+def parse_hundredths(value, label, *, allow_zero=False):
+    text = value.strip().replace(",", ".")
+    if not re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,2})?", text):
+        raise ValueError(f"{label} deve ter até 6 dígitos inteiros e 2 decimais.")
+    units = int(Decimal(text) * 100)
+    if not units and not allow_zero:
+        raise ValueError(f"{label} deve ser maior que zero.")
+    return units
+
+
+def product_pricing(form):
+    mode = form.get("pricing_mode", "manual")
+    if mode == "manual":
+        price = parse_hundredths(form.get("price", ""), "Preço")
+        return price, None, None
+    if mode != "automatic":
+        raise ValueError("Selecione o modo de precificação.")
+    cost = parse_hundredths(form.get("cost_price", ""), "Custo")
+    markup = parse_hundredths(form.get("markup", ""), "Acréscimo", allow_zero=True)
+    price = calculate_sale_price(cost, markup)
+    if price > 99_999_999:
+        raise ValueError("O preço calculado ultrapassa R$ 999.999,99.")
+    return price, cost, markup
+
+
+def format_hundredths(value):
+    return "" if value is None else f"{value // 100},{value % 100:02d}"
 
 
 def create_app(path=None):
@@ -122,43 +152,44 @@ def create_app(path=None):
                 flash("Produto excluído. Orçamentos anteriores foram preservados.")
                 return redirect(url_for("products"))
             name = " ".join(form.get("name", "").split())
-            price = form.get("price", "").strip().replace(",", ".")
             stock = form.get("stock", "")
-            if form.get("action") == "delete":
-                flash("Marque a confirmação antes de excluir.")
-            elif (
-                not tokens(name)
-                or len(name) > 120
-                or not re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,2})?", price)
-                or Decimal(price) <= 0
-                or not re.fullmatch(r"[0-9]{1,6}", stock)
-            ):
-                flash(
-                    "Confira o nome, o preço positivo com até duas casas e o estoque inteiro de 0 a 999999."
-                )
-            else:
-                values = (name, name.casefold(), int(Decimal(price) * 100), int(stock))
-                try:
-                    with db:
-                        if item:
-                            db.execute(
-                                "UPDATE products SET name=?,name_key=?,price=?,stock=?,demo=0 WHERE id=?",
-                                values + (number,),
-                            )
-                        else:
-                            db.execute(
-                                "INSERT INTO products(name,name_key,price,stock) VALUES(?,?,?,?)",
-                                values,
-                            )
-                    flash("Produto salvo.")
-                    return redirect(url_for("products"))
-                except sqlite3.IntegrityError:
-                    flash("Já existe um produto com esse nome.")
+            try:
+                if form.get("action") == "delete":
+                    raise ValueError("Marque a confirmação antes de excluir.")
+                if not tokens(name) or len(name) > 120:
+                    raise ValueError("Informe um nome válido com até 120 caracteres.")
+                if not re.fullmatch(r"[0-9]{1,6}", stock):
+                    raise ValueError("Informe um estoque inteiro de 0 a 999999.")
+                price, cost, markup = product_pricing(form)
+                values = (name, name.casefold(), price, int(stock), cost, markup)
+                with db:
+                    if item:
+                        db.execute(
+                            """UPDATE products SET name=?, name_key=?, price=?,
+                               stock=?, cost_price=?, markup=?, demo=0 WHERE id=?""",
+                            values + (number,),
+                        )
+                    else:
+                        db.execute(
+                            """INSERT INTO products
+                               (name, name_key, price, stock, cost_price, markup)
+                               VALUES (?, ?, ?, ?, ?, ?)""",
+                            values,
+                        )
+                flash(f"Produto salvo por {money(price)}.")
+                return redirect(url_for("products"))
+            except ValueError as error:
+                flash(str(error))
+            except sqlite3.IntegrityError:
+                flash("Já existe um produto com esse nome.")
             return render_template("edit.html", item=item, values=form), 400
         values = (
             dict(
                 name=item["name"],
-                price=money(item["price"])[3:].replace(".", ""),
+                price=format_hundredths(item["price"]),
+                cost_price=format_hundredths(item["cost_price"]),
+                markup=format_hundredths(item["markup"]),
+                pricing_mode="automatic" if item["cost_price"] is not None else "manual",
                 stock=item["stock"],
             )
             if item

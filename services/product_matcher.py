@@ -3,8 +3,8 @@ import unicodedata
 
 ALIASES = dict(
     zip(
-        "cadernos folhas fls fl borrachas brancas colas tesouras reguas canetas pastas lapis apontadores azuis".split(),
-        "caderno folha folha folha borracha branca cola tesoura regua caneta pasta lapis apontador azul".split(),
+        "cadernos folhas fls fl borrachas brancas colas tesouras reguas canetas pastas lapis apontadores azuis roxas".split(),
+        "caderno folha folha folha borracha branca cola tesoura regua caneta pasta lapis apontador azul roxa".split(),
     )
 )
 

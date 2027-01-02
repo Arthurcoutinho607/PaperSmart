@@ -16,8 +16,12 @@
             <nav>
                 <a class="brand" href="/"><i>✎</i> PaperSmart</a>
                 <div>
-                    {% for link,label in [('/','Nova lista'),('/products','Catálogo'),('/history','Histórico')] %}
-                        <a href="{{link}}" class="{{'active' if request.path==link}}">{{label}}</a>
+                    {% for link, label in [
+                        ('/', 'Nova lista'),
+                        ('/products', 'Catálogo'),
+                        ('/history', 'Histórico')
+                    ] %}
+                        <a href="{{ link }}" class="{{ 'active' if request.path == link }}">{{ label }}</a>
                     {% endfor %}
                 </div>
             </nav>
@@ -25,7 +29,7 @@
 
         <main>
             {% for message in get_flashed_messages() %}
-                <p class="alert" role="alert">{{message}}</p>
+                <p class="alert" role="alert">{{ message }}</p>
             {% endfor %}
 
             {% block content %}{% endblock %}

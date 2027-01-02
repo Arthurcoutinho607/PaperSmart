@@ -108,3 +108,37 @@ def test_invalid_price(client, value):
 def test_protection(client):
     assert client.post("/product").status_code == 400
     assert "<script>" not in submit(client, school_list="2 <script>").text
+
+
+def test_automatic_price_and_quote_history(client):
+    data = dict(name="Pasta roxa", stock="10", pricing_mode="automatic",
+                cost_price="1,99", markup="35", price="0,01")
+    result = submit(client, "/product", **data)
+    assert "R$ 2,69" in result.text
+    edit = client.get("/product/14").text
+    assert 'value="automatic" selected' in edit
+    assert 'value="1,99"' in edit and 'value="35,00"' in edit
+    quote = submit(client, school_list="2 pastas roxas", item0="14", action="save")
+    assert "R$ 5,38" in quote.text
+    assert "1,99" not in quote.text
+
+    data.update(cost_price="8.00", markup="12,50")
+    assert "R$ 9,00" in submit(client, "/product/14", **data).text
+    data.update(pricing_mode="manual", price="7,50")
+    assert "R$ 7,50" in submit(client, "/product/14", **data).text
+    edit = client.get("/product/14").text
+    assert 'value="automatic" selected' not in edit
+    assert 'value="8,00"' not in edit and 'value="12,50"' not in edit
+    assert "R$ 5,38" in client.get("/quote/1").text
+
+
+@pytest.mark.parametrize("cost, markup", [
+    ("", "10"), ("0", "15"), ("1", "-1"), ("2", ""), ("3", "1.234"),
+    ("999999", "100"),
+])
+def test_reject_invalid_automatic_price(client, cost, markup):
+    response = submit(client, "/product/1", name="Teste", stock="1",
+                      pricing_mode="automatic", price="5", cost_price=cost, markup=markup)
+    assert response.status_code == 400
+    assert 'value="automatic" selected' in response.text
+    assert 'value="12,00"' in client.get("/product/1").text

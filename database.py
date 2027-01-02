@@ -34,27 +34,47 @@ def close(error=None):
 
 
 def initialize():
+    """Apply schema changes in one transaction, including SQLite DDL."""
     with connect() as db:
-        if db.execute("PRAGMA user_version").fetchone()[0]:
-            return
-        db.execute("""CREATE TABLE products (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL, name_key TEXT UNIQUE NOT NULL,
-            price INTEGER NOT NULL CHECK(price > 0),
-            stock INTEGER NOT NULL CHECK(stock >= 0),
-            demo INTEGER DEFAULT 0)""")
-        db.execute("""CREATE TABLE quotes (
-            id INTEGER PRIMARY KEY, created TEXT, source TEXT,
-            snapshot TEXT, total INTEGER, partial INTEGER)""")
-        db.executemany(
-            "INSERT INTO products(name,name_key,price,stock,demo) VALUES(?,?,?,30,1)",
-            [(name, name.casefold(), price) for name, price in SAMPLES],
-        )
-        db.execute("PRAGMA user_version=1")
+        db.execute("BEGIN IMMEDIATE")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version > 2:
+            raise RuntimeError("Este banco exige uma versão mais recente do PaperSmart.")
+        if version == 0:
+            _create_v1(db)
+            version = 1
+        if version == 1:
+            # Cost in cents and markup in hundredths of a percent (50% = 5000).
+            db.execute("""ALTER TABLE products ADD COLUMN cost_price INTEGER
+                CHECK(cost_price IS NULL OR
+                      (typeof(cost_price) = 'integer' AND cost_price > 0))""")
+            db.execute("""ALTER TABLE products ADD COLUMN markup INTEGER
+                CHECK(markup IS NULL OR
+                      (typeof(markup) = 'integer' AND markup >= 0))""")
+            db.execute("PRAGMA user_version=2")
+
+
+def _create_v1(db):
+    db.execute("""CREATE TABLE products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL, name_key TEXT UNIQUE NOT NULL,
+        price INTEGER NOT NULL CHECK(price > 0),
+        stock INTEGER NOT NULL CHECK(stock >= 0),
+        demo INTEGER DEFAULT 0)""")
+    db.execute("""CREATE TABLE quotes (
+        id INTEGER PRIMARY KEY, created TEXT, source TEXT,
+        snapshot TEXT, total INTEGER, partial INTEGER)""")
+    db.executemany(
+        "INSERT INTO products(name,name_key,price,stock,demo) VALUES(?,?,?,30,1)",
+        [(name, name.casefold(), price) for name, price in SAMPLES],
+    )
+
 
 
 def catalog():
-    return [
-        dict(row)
-        for row in connect().execute("SELECT * FROM products ORDER BY price,name")
-    ]
+    """Keep supplier pricing out of quote snapshots."""
+    rows = connect().execute("""
+        SELECT id, name, name_key, price, stock, demo
+        FROM products ORDER BY price, name
+    """)
+    return [dict(row) for row in rows]

@@ -2,10 +2,10 @@
 
 {% block content %}
     <small>CATÁLOGO</small>
-    <h1>{{'Editar produto' if item else 'Novo produto'}}</h1>
+    <h1>{{ 'Editar produto' if item else 'Novo produto' }}</h1>
 
     <form method="post" class="card narrow">
-        {{protection()}}
+        {{ protection() }}
 
         <label>
             Nome e características
@@ -13,21 +13,42 @@
                 name="name"
                 required
                 maxlength="120"
-                value="{{values.name}}"
+                value="{{ values.name }}"
                 placeholder="Ex. Pasta azul A4"
             >
         </label>
 
         <label>
-            Preço unitário (R$)
-            <input
-                name="price"
-                required
-                inputmode="decimal"
-                value="{{values.price}}"
-                placeholder="12,90"
-            >
+            Como definir o preço?
+            <select name="pricing_mode">
+                <option value="manual">Manual · Informar o preço de venda</option>
+                <option value="automatic" {{ 'selected' if values.pricing_mode == 'automatic' }}>
+                    Automático · Calcular pelo custo
+                </option>
+            </select>
         </label>
+
+        <label id="manual-price">
+            Preço de venda (R$)
+            <input name="price" inputmode="decimal" value="{{ values.price }}" placeholder="12,90">
+        </label>
+
+        <div id="automatic-price">
+            <label>
+                Custo unitário (R$)
+                <input name="cost_price" inputmode="decimal" value="{{ values.cost_price }}" placeholder="8,00">
+            </label>
+            <label>
+                Acréscimo sobre o custo (%)
+                <input name="markup" inputmode="decimal" value="{{ values.markup }}" placeholder="25">
+            </label>
+            <p>Preço de venda <strong><output id="preview"></output></strong></p>
+            <p>O valor é arredondado para o centavo mais próximo.</p>
+        </div>
+        {% if item and item.cost_price is not none %}
+            <p id="manual-warning">Salvar no modo manual remove o custo e o acréscimo cadastrados.</p>
+        {% endif %}
+        <noscript>Preencha apenas os campos do modo escolhido. O cálculo será feito ao salvar.</noscript>
 
         <label>
             Estoque (unidades)
@@ -37,7 +58,7 @@
                 type="number"
                 min="0"
                 max="999999"
-                value="{{values.stock}}"
+                value="{{ values.stock }}"
             >
         </label>
 
@@ -58,8 +79,15 @@
                     <input type="checkbox" name="confirm">
                     Confirmo a exclusão permanente deste produto.
                 </label>
-                <button class="secondary" formnovalidate name="action" value="delete">Excluir do catálogo</button>
+
+                <button
+                    class="secondary"
+                    formnovalidate
+                    name="action"
+                    value="delete"
+                >Excluir do catálogo</button>
             </details>
         {% endif %}
     </form>
+    <script src="{{ url_for('static', filename='pricing.js') }}" defer></script>
 {% endblock %}

@@ -3,41 +3,48 @@
 {% block content %}
     <small>02 &nbsp; / &nbsp; REVISÃO</small>
     <h1>Confira os produtos</h1>
-    <p>Escolha as opções e clique em Recalcular para ver os novos valores. Itens deixados de fora aparecem no orçamento parcial.</p>
+    <p>
+        Escolha as opções e clique em Recalcular para ver os novos valores. Itens
+        deixados de fora aparecem no orçamento parcial.
+    </p>
 
     <form method="post" action="/analyze">
-        {{protection()}}
+        {{ protection() }}
 
-        <textarea hidden name="school_list">{{source}}</textarea>
+        <textarea hidden name="school_list">{{ source }}</textarea>
+
         <div class="card">
             {% for row in rows %}
                 <div class="row">
                     <div>
-                        <b>{{row.quantity}} × {{row.description}}</b>
+                        <b>{{ row.quantity }} × {{ row.description }}</b>
 
                         {% if row.error %}
-                            <em>{{row.error}}</em>
+                            <em>{{ row.error }}</em>
                         {% endif %}
                     </div>
-                    <select name="item{{loop.index0}}" aria-label="{{row.description}}">
+
+                    <select name="item{{ loop.index0 }}" aria-label="{{ row.description }}">
                         <option value="">Selecione um produto</option>
 
                         {% for p in row.options %}
                             <option
-                                value="{{p.id}}"
-                                {{'selected' if row.product==p}}
-                                {{'disabled' if p.stock<row.quantity}}
-                            >{{p.name}} · {{p.price|money}} · {{p.stock}} un.</option>
+                                value="{{ p.id }}"
+                                {{ 'selected' if row.product == p }}
+                                {{ 'disabled' if p.stock < row.quantity }}
+                            >{{ p.name }} · {{ p.price | money }} · {{ p.stock }} un.</option>
                         {% endfor %}
-                        <option value="skip" {{'selected' if row.choice=='skip'}}>Deixar fora do orçamento</option>
+
+                        <option value="skip" {{ 'selected' if row.choice == 'skip' }}>Deixar fora do orçamento</option>
                     </select>
-                    <b>{{row.amount|money if row.product else '—'}}</b>
+
+                    <b>{{ row.amount | money if row.product else '—' }}</b>
                 </div>
             {% endfor %}
 
             <div class="bar sum">
-                <b>{{'Total parcial' if partial or pending else 'Total'}} · {{pending}} a revisar</b>
-                <strong>{{total|money}}</strong>
+                <b>{{ 'Total parcial' if partial or pending else 'Total' }} · {{ pending }} a revisar</b>
+                <strong>{{ total | money }}</strong>
             </div>
 
             <div class="bar">

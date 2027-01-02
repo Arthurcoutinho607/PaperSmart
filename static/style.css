@@ -54,3 +54,7 @@ body{background:white;color:black;font-size:11pt}
 h1{font-size:22pt}
 .row{padding:8px 0}
 }
+
+/* Product pricing */
+select[name="pricing_mode"] { margin: 8px 0 22px; font-weight: 400; }
+#manual-price[hidden] { display: none; }

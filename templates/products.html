@@ -9,13 +9,17 @@
         <h1>Catálogo</h1>
         <a class="btn" href="/product">+ Novo produto</a>
     </div>
-    <p>Os itens marcados como exemplo têm preços e estoque fictícios. Ao editar e salvar, confira ambos os valores.</p>
+    <p>
+        Os itens marcados como exemplo têm preços e estoque fictícios. Ao editar e
+        salvar, confira ambos os valores.
+    </p>
+
     <div class="card">
         <form class="bar">
             <input
                 aria-label="Pesquisar"
                 name="q"
-                value="{{query}}"
+                value="{{ query }}"
                 placeholder="Buscar por nome ou característica"
             >
             <button>Buscar</button>
@@ -28,19 +32,18 @@
         {% for p in products %}
             <div class="row">
                 <div>
-                    <b>{{p.name}}</b>
+                    <b>{{ p.name }}</b>
 
                     {% if p.demo %}
                         <span>Exemplo</span>
                     {% endif %}
                 </div>
                 <div>
-                    {{p.price|money}}
+                    {{ p.price | money }}
                     &nbsp; · &nbsp;
-                    {{p.stock}}
-                    em estoque
+                    {{ p.stock }} em estoque
                 </div>
-                <a href="/product/{{p.id}}">Editar</a>
+                <a href="/product/{{ p.id }}">Editar</a>
             </div>
         {% else %}
             <p>Nenhum produto encontrado.</p>
